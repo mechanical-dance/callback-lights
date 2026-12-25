@@ -36,28 +36,39 @@ function pixels(draw) {
   } });
   return px;
 }
-function page(name, draw) { const px = pixels(draw); png(path.join(out, name + '.png'), 128, 160, (x, y) => px[y * 128 + x]); }
+let dir = out; // Classic here, every other theme in a folder of its own name
+function page(name, draw) { const px = pixels(draw); png(path.join(dir, name + '.png'), 128, 160, (x, y) => px[y * 128 + x]); }
 
 fs.mkdirSync(out, { recursive: true });
 const t = new Date(2026, 11, 22, 18, 40);
 const clock = c => D.face(c, t, 79, true, { mobile: 'bars', bars: 4, kind: 'LTE', wifi: 3 });
 const message = (who, app, colour, many) => c => D.news(c, 'message', t, D.newsLines('message', who, app), 0, many, colour, true, app);
 const mia = message('Mia', 'WhatsApp', '#22c55e', '3');
-page('clock', clock);
-page('plain', c => D.face(c, t, 79, true, null));
-page('message', mia);
 const call = c => D.news(c, 'call', t, D.newsLines('call', 'Mia', 'WhatsApp'), 0, '', '#22c55e', true, 'WhatsApp');
 const music = c => D.music(c, t, D.musicLines('Last Ninja 2', 'Matt Gray'), 0, 0);
-page('call', call);
-page('music', music);
-page('alarm', c => D.alarm(c, 7, 0, 'ALARM', true));
-page('charge', c => { // as in DotsCharge.qml
-  D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.WHITE, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.WHITE, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.WHITE);
-  D.BOLT.forEach((row, r) => { c.fillStyle = D.BOLT.length - 1 - r < Math.round(0.79 * D.BOLT.length) ? D.YELLOW : '#3a3a3a'; [...row].forEach((x, i) => x === '#' && D.dot(c, i + 1, r + 2)); });
-});
-page('hidden', message('New messages', 'WhatsApp', '#22c55e', '3'));
-page('news', message('Daily News', 'Daily News', '#a8a8a8', ''));
-page('weather', c => D.weather(c, { city: '', now: 8, code: 3, day: true, high: 9, low: 6 }, 0));
+function pages() {
+  page('clock', clock);
+  page('plain', c => D.face(c, t, 79, true, null));
+  page('message', mia);
+  page('call', call);
+  page('music', music);
+  page('alarm', c => D.alarm(c, 7, 0, 'ALARM', true));
+  page('charge', c => { // as in DotsCharge.qml
+    D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().WHITE);
+    D.BOLT.forEach((row, r) => { c.fillStyle = D.BOLT.length - 1 - r < Math.round(0.79 * D.BOLT.length) ? D.colors().YELLOW : '#3a3a3a'; [...row].forEach((x, i) => x === '#' && D.dot(c, i + 1, r + 2)); });
+  });
+  page('hidden', message('New messages', 'WhatsApp', '#22c55e', '3'));
+  page('news', message('Daily News', 'Daily News', '#a8a8a8', ''));
+  page('weather', c => D.weather(c, { city: '', now: 8, code: 3, day: true, high: 9, low: 6 }, 0));
+}
+pages();
+// The app's picture of each theme. Ambience is the phone's own colour there; here a sample stands in.
+for (const id of Object.keys(D.THEMES).filter(id => id !== 'classic').concat('ambience')) {
+  D.setTheme(id, id === 'ambience' ? '#7c3aed' : undefined);
+  dir = path.join(out, id); fs.mkdirSync(dir, { recursive: true });
+  pages();
+}
+D.setTheme('classic');
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZČĆŠŽĐ0123456789-.' ", glyphs = [...letters].map(l => D.word(l));
 png(path.join(out, 'letters.png'), letters.length * 6, 8, (x, y) => glyphs[Math.floor(x / 6)].cells.some(c => c[0] === x % 6 && c[1] + 3 === y) ? 0xffffff : -1);

@@ -713,7 +713,9 @@ public class Main extends Activity {
     static final int TEXT = 118;
     final Map<String, Bitmap> pictures = new HashMap<>();
 
+    /** A picture in the chosen theme: Classic's are at the top, the others in a folder each. */
     Bitmap picture(String name) {
+      if (!m.front.theme.equals("classic") && !name.equals("letters")) name = m.front.theme + "/" + name;
       if (!pictures.containsKey(name)) try (java.io.InputStream in = m.getAssets().open("front/" + name + ".png")) { pictures.put(name, BitmapFactory.decodeStream(in)); }
       catch (java.io.IOException e) { pictures.put(name, null); }
       return pictures.get(name);
@@ -732,6 +734,21 @@ public class Main extends Activity {
       p.setAlpha(255);
     }
 
+    /** The theme's blue, as in Draw.js. */
+    int cityColour() {
+      switch (m.front.theme) {
+        case "icecream": return 0xffa7d8ff;
+        case "strawberry": return 0xffffaec9;
+        case "aquamarine": return 0xff22d3c4;
+        case "bubblegum": return 0xffc084fc;
+        case "tangerine": return 0xffff914d;
+        case "skater": return 0xffe4572e;
+        case "numetal": return 0xffc81e3a;
+        case "ambience": return 0xff7c3aed;
+        default: return 0xff5ab9ff;
+      }
+    }
+
     /** The city below the sky, in the front screen's letters: a dot is two pixels wide. */
     void word(Canvas c, String s, float x, float y, float px) {
       StringBuilder o = new StringBuilder();
@@ -742,7 +759,7 @@ public class Main extends Activity {
       s = o.toString();
       while (wide(s) > 64) s = s.substring(0, s.lastIndexOf(' ') > 0 ? s.lastIndexOf(' ') : s.length() - 1);
       Bitmap b = picture("letters");
-      p.setColorFilter(new PorterDuffColorFilter(0xff5ab9ff, PorterDuff.Mode.SRC_IN));
+      p.setColorFilter(new PorterDuffColorFilter(cityColour(), PorterDuff.Mode.SRC_IN));
       int at = (64 - wide(s)) / 2;
       for (char a : s.toCharArray()) {
         int i = LETTERS.indexOf(a);
@@ -794,7 +811,7 @@ public class Main extends Activity {
         int themeAt = Math.max(0, Arrays.asList(Front.THEMES).indexOf(f.theme));
         String[][] rows = {{"Front screen", on ? "On" : "Off"}, {"Signal, Wi-Fi", f.plain ? "Hidden" : "Shown"}, {"Apps", f.mine ? "My apps" : "All"}, {"Names", f.hidden ? "Hidden" : "Shown"},
           {"New message", f.dark ? "Stays dark" : "Lights up"}, {"Theme", Front.THEME_NAMES[themeAt]}, {"Weather", city.isEmpty() ? "Off" : city}};
-        for (int i = 0; i < rows.length; i++) option(c, i, 42 + i * 37, 37, rows[i][0], rows[i][1]);
+        for (int i = 0; i < rows.length; i++) option(c, i, 42 + i * 32, 32, rows[i][0], rows[i][1]);
         String[][] words = {
           old ? new String[]{"Update Sailfish OS first:", "Settings, System, Sailfish", "OS updates. Yours is too old", "to show this. Then turn it", "on here again."}
             : failed ? new String[]{"It turned itself off: the", "phone's home screen had", "trouble with it. Turn it on", "to try once more."}
