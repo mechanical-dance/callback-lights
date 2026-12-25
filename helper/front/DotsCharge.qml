@@ -23,9 +23,9 @@ Item {
             var ctx = getContext("2d")
             D.board(ctx)
             if (s.full) D.dots(ctx, D.BIG, "loo", 17, 8, D.WHITE)
-            else if (s.level >= 0) D.dotsMid(ctx, D.BIG, String(s.level), 8, D.WHITE, 23.5)
-            if (s.level >= 0) D.dotsMid(ctx, D.SMALL, "%", 22, D.WHITE, 23.5)
-            D.dotsMid(ctx, D.SMALL, D.clock(s.time), 32, D.WHITE)
+            else if (s.level >= 0) D.dotsMid(ctx, D.BIG, String(s.level), 8, D.PCT, 23.5)
+            if (s.level >= 0) D.dotsMid(ctx, D.SMALL, "%", 22, D.PCT, 23.5)
+            D.dotsMid(ctx, D.SMALL, D.clock(s.time), 32, D.HEAD)
         }
     }
     Canvas {

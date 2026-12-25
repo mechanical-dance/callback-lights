@@ -54,7 +54,7 @@ function pages() {
   page('music', music);
   page('alarm', c => D.alarm(c, 7, 0, 'ALARM', true));
   page('charge', c => { // as in DotsCharge.qml
-    D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().WHITE);
+    D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().PCT, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().PCT, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().HEAD);
     D.BOLT.forEach((row, r) => { c.fillStyle = D.BOLT.length - 1 - r < Math.round(0.79 * D.BOLT.length) ? D.colors().YELLOW : '#3a3a3a'; [...row].forEach((x, i) => x === '#' && D.dot(c, i + 1, r + 2)); });
   });
   page('hidden', message('New messages', 'WhatsApp', '#22c55e', '3'));
@@ -96,7 +96,7 @@ if (themeArg >= 0) {
   for (const id of ids) {
     D.setTheme(id, id === 'ambience' ? ambienceSample : undefined);
     const charge = c => {
-      D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().WHITE)
+      D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().PCT, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().PCT, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().HEAD)
       D.BOLT.forEach((row, r) => { c.fillStyle = D.BOLT.length - 1 - r < Math.round(0.79 * D.BOLT.length) ? D.colors().YELLOW : '#3a3a3a'; [...row].forEach((x, i) => x === '#' && D.dot(c, i + 1, r + 2)); })
     };
     const missed = c => D.news(c, 'missed', t, D.newsLines('missed', 'Marko', ''), 0, '', '#e5484d', true, '')

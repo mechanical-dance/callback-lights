@@ -50,7 +50,7 @@ Item {
             var ctx = getContext("2d"), many = s.count > 1 && s.kind !== "call" && s.kind !== "battery" ? String(Math.min(99, s.count)) : ""
             if (s.small) { D.news(ctx, s.kind, s.time, s.lines, s.from, many, s.tint, s.blink, s.app); return }
             D.board(ctx)
-            D.dotsMid(ctx, D.SMALL, D.clock(s.time), 5, D.WHITE)
+            D.dotsMid(ctx, D.SMALL, D.clock(s.time), 5, D.HEAD)
             if (s.kind === "battery") {
                 D.picture(ctx, D.CELL, 5, 15, D.LOW)
                 ctx.fillStyle = D.LOW
@@ -60,7 +60,7 @@ Item {
                 D.picture(ctx, D.HANDSET, 9, 14, D.GREEN)
                 if (s.blink) D.picture(ctx, D.WAVES, 9, 14, D.WHITE)
             }
-            ctx.fillStyle = s.kind === "battery" ? D.LOW : D.WHITE
+            ctx.fillStyle = s.kind === "battery" ? D.LOW : D.NAME
             var l = s.letters, left = Math.floor((30 - l.width) / 2)
             for (var i = 0; i < l.cells.length; i++) D.dot(ctx, l.cells[i][0] + left, 31 + l.cells[i][1])
         }
