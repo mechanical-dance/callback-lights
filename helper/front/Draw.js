@@ -9,14 +9,14 @@
 // saturated shade of the theme's own, as the panel washes pale colours out. Classic and Nu-Metal keep theirs.
 var THEMES = {
     classic:    { white: "#ffffff", grey: "#a8a8a8", low: "#ff5040", warm: "#ffd8a0", blue: "#5ab9ff", coral: "#ff7a5c", yellow: "#f5c000", green: "#18c418", amber: "#ff9a3c" },
-    icecream:   { white: "#94d4ff", grey: "#c79cff", low: "#ff6f91", warm: "#ffc870", blue: "#52b8ff", coral: "#ffb7a0", yellow: "#ffdd45", green: "#9be8c4", amber: "#ffcc80", date: "#ff7ab0", pct: "#4dffa8", head: "#ffdd45", name: "#c79cff" },
-    strawberry: { white: "#ff9ec4", grey: "#ff72a8", low: "#ff2d6e", warm: "#ffb3c9", blue: "#ff5c9d", coral: "#ff85a2", yellow: "#ffe66b", green: "#ffb3c9", amber: "#ffc08a", date: "#ffe2ad", pct: "#ff9ec4", head: "#ffc9d8", name: "#ffe2ad" },
+    icecream:   { white: "#fff8f0", grey: "#d8c6e0", low: "#ff6f91", warm: "#ffe0b2", blue: "#a7d8ff", coral: "#ffb7a0", yellow: "#ffe68a", green: "#9be8c4", amber: "#ffcc80", date: "#ffb7a0", pct: "#9be8c4", head: "#ffe68a", name: "#ffcc80" },
+    strawberry: { white: "#fff0f4", grey: "#e3b8c8", low: "#ff2d6e", warm: "#ffd9e3", blue: "#ffaec9", coral: "#ff85a2", yellow: "#fff2b8", green: "#8fd4a0", amber: "#f4a261", date: "#ff85a2", pct: "#f4a261", head: "#e3b8c8", name: "#fff2b8" },
     // no red in the sea: low (warnings) is a 50/50 mix of Classic's low and this theme's own blue
-    aquamarine: { white: "#73ffe4", grey: "#2ee6c9", low: "#919282", warm: "#8dffdc", blue: "#00e6c8", coral: "#4dd0c7", yellow: "#80ffe0", green: "#1fcf9e", amber: "#5fe0c0", date: "#4fdcff", pct: "#6dffb0", head: "#b8fff0", name: "#35e8ac" },
-    bubblegum:  { white: "#e394ff", grey: "#c86eff", low: "#ff2e9b", warm: "#ffa8ee", blue: "#ff5cc8", coral: "#ff6ec7", yellow: "#ffc2ee", green: "#8fe0ff", amber: "#ff8fd0", date: "#7fd8ff", pct: "#ff9ee0", head: "#d99cff", name: "#a8e4ff" },
-    tangerine:  { white: "#ffb052", grey: "#ff9430", low: "#ff3b1f", warm: "#ffc470", blue: "#ff7410", coral: "#ff7a3d", yellow: "#ffc61a", green: "#ffd23f", amber: "#ff8c3d", date: "#ff7450", pct: "#ffc61a", head: "#ffc490", name: "#ffe0a0" },
+    aquamarine: { white: "#eafffa", grey: "#8fd9cf", low: "#919282", warm: "#c8fff0", blue: "#22d3c4", coral: "#4dd0c7", yellow: "#b2fff0", green: "#1fcf9e", amber: "#5fe0c0", date: "#b2fff0", pct: "#1fcf9e", head: "#8fd9cf", name: "#4dd0c7" },
+    bubblegum:  { white: "#fff0ff", grey: "#d9a8e0", low: "#ff2e9b", warm: "#ffd6f5", blue: "#c084fc", coral: "#ff6ec7", yellow: "#ffe066", green: "#a1f0c4", amber: "#ff8fd0", date: "#ff6ec7", pct: "#ffe066", head: "#d9a8e0", name: "#a1f0c4" },
+    tangerine:  { white: "#fff6e8", grey: "#ffcc99", low: "#ff3b1f", warm: "#ffe0b3", blue: "#ff914d", coral: "#ff7a3d", yellow: "#ffcf3f", green: "#d9f23d", amber: "#ff8c3d", date: "#ffcf3f", pct: "#d9f23d", head: "#ffcc99", name: "#ffe0b3" },
     // Edgier, bolder looks: a skate deck and a nu-metal poster.
-    skater:     { white: "#ff9466", grey: "#e8734a", low: "#d7263d", warm: "#e6b84d", blue: "#ff4a12", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552", date: "#ffe8c0", pct: "#ffb400", head: "#e8a060", name: "#ffe8c0" },
+    skater:     { white: "#f2ede1", grey: "#8a8a82", low: "#d7263d", warm: "#c2b280", blue: "#e4572e", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552", date: "#c2b280", pct: "#ffb400", head: "#6b8f71", name: "#c2b280" },
     numetal:    { white: "#e6e6e6", grey: "#9a9a9a", low: "#b00020", warm: "#8a8f98", blue: "#c81e3a", coral: "#ff4500", yellow: "#ffcc00", green: "#5a5f52", amber: "#a64b2a" }
 }
 // Hex (#rrggbb, or longer: only the last 6 digits count, so a Qt colour's toString() works too)
@@ -61,7 +61,7 @@ function monochrome(hex) {
     return {
         white: shade(h, Math.max(s, 0.9), 0.8), warm: shade(h, Math.max(s, 0.8), 0.75), yellow: shade(h, s * 0.7, 0.8),
         blue: shade(h, Math.max(s, 0.85), 0.64), green: shade(h, s, 0.6), amber: shade(h, Math.max(s, 0.5), 0.58),
-        coral: shade(h, s, 0.55), grey: shade(h, Math.max(s, 0.7), 0.68), low: shade(h, Math.max(s, 0.6), 0.5)
+        coral: shade(h, s, 0.55), date: shade(h, s, 0.68), pct: shade(h, s * 0.7, 0.8), head: shade(h, s * 0.35, 0.7), name: shade(h, s * 0.6, 0.85), grey: shade(h, Math.max(s, 0.7), 0.68), low: shade(h, Math.max(s, 0.6), 0.5)
     }
 }
 var DATE, PCT, HEAD, NAME, WHITE, GREY, LOW, WARM, BLUE, CORAL, YELLOW, GREEN, AMBER, INK
@@ -73,9 +73,23 @@ function applyPalette(p) {
 var THEME = "classic"
 applyPalette(THEMES.classic)
 // name: one of THEMES, or "ambience"; accent: the phone's own ambience colour, only used then
+function vivid(p) {
+    var o = {}
+    for (var k in p) { var c = rgbToHsl.apply(null, hexToRgb(p[k])); o[k] = c[1] < 0.15 || k === "low" ? p[k] : shade(c[0], 1, p === THEMES.tangerine ? Math.min(0.8, Math.max(c[2] + 0.08, 0.66)) : Math.min(c[2], 0.74)) }
+    return o
+}
+// mostly the theme's main colour, kept saturated so that opposite colours don't turn muddy
+function blend(hex) {
+    var c = rgbToHsl.apply(null, hexToRgb(mix(mix(hex, BLUE), BLUE)))   // a quarter its own, three quarters the theme's
+    return shade(c[0], THEME === "skater" ? c[1] : Math.max(c[1], 0.75), c[2])
+}
 function setTheme(name, accent) {
     THEME = name
-    applyPalette(name === "ambience" ? monochrome(accent || THEMES.classic.blue) : THEMES[name] || THEMES.classic)
+    var p = name === "ambience" ? monochrome(accent || THEMES.classic.blue) : THEMES[name] || THEMES.classic
+    applyPalette(name === "classic" || name === "numetal" || name === "skater" || !THEMES[name] && name !== "ambience" ? p : vivid(p))
+    // the bolt, the alarm, the sun and the lit music key: their own yellow or orange blended with the theme's
+    // main colour, as the icons are, so they lean to the theme without repeating it
+    if (name === "skater" || (name !== "classic" && name !== "numetal" && (THEMES[name] || name === "ambience"))) if (name !== "ambience") { YELLOW = INK.Y = blend(THEMES.classic.yellow); AMBER = INK.A = blend(THEMES.classic.amber) }
 }
 // The current palette, read fresh (unlike destructuring the exports once, which only sees classic)
 function colors() { return { DATE: DATE, PCT: PCT, HEAD: HEAD, NAME: NAME, WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER } }
