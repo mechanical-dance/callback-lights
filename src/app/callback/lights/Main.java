@@ -223,7 +223,7 @@ public class Main extends Activity {
   // ---- front screen: what is chosen here the helper gives to the phone's home screen ----
 
   Front front = new Front();
-  static final int WEATHER = 5; // its row, the last one
+  static final int WEATHER = 6; // its row, the last one
 
   /** A helper before 2.0 knows nothing of it. */
   boolean frontReady() { return Events.helper(this) && !Front.done(this).isEmpty(); }
@@ -237,6 +237,7 @@ public class Main extends Activity {
     else if (i == 2) front.mine = !front.mine;
     else if (i == 3) front.hidden = !front.hidden;
     else if (i == 4) front.dark = !front.dark;
+    else if (i == 5) { int n = Front.THEMES.length, at = Arrays.asList(Front.THEMES).indexOf(front.theme); front.theme = Front.THEMES[((at < 0 ? 0 : at) + d + n) % n]; }
     else if (front.city.isEmpty()) { cities(); return; }
     else front.turn(d);
     keep();
@@ -790,8 +791,9 @@ public class Main extends Activity {
         String done = Front.done(m), city = Front.name(f.place);
         boolean old = f.on && f.old(m), failed = f.gaveUp(m), on = f.on && !failed;
         waits = Front.file(m).exists() && !done.endsWith(" " + f.id);
+        int themeAt = Math.max(0, Arrays.asList(Front.THEMES).indexOf(f.theme));
         String[][] rows = {{"Front screen", on ? "On" : "Off"}, {"Signal, Wi-Fi", f.plain ? "Hidden" : "Shown"}, {"Apps", f.mine ? "My apps" : "All"}, {"Names", f.hidden ? "Hidden" : "Shown"},
-          {"New message", f.dark ? "Stays dark" : "Lights up"}, {"Weather", city.isEmpty() ? "Off" : city}};
+          {"New message", f.dark ? "Stays dark" : "Lights up"}, {"Theme", Front.THEME_NAMES[themeAt]}, {"Weather", city.isEmpty() ? "Off" : city}};
         for (int i = 0; i < rows.length; i++) option(c, i, 42 + i * 37, 37, rows[i][0], rows[i][1]);
         String[][] words = {
           old ? new String[]{"Update Sailfish OS first:", "Settings, System, Sailfish", "OS updates. Yours is too old", "to show this. Then turn it", "on here again."}
@@ -803,11 +805,12 @@ public class Main extends Activity {
           {"All: every app shows.", "My apps: only those with", "lights on in Notifications,", "so no news you don't need.", "Calls always show."},
           {"Shown: who wrote.", "Hidden: only the app and", "how many, so nobody", "reads names from your", "closed phone."},
           {"Lights up: the closed phone", "shows it for ten seconds, but", "not in quiet hours.", "Stays dark: you see it when", "you press a volume key."},
+          {"Every colour on it, one look:", "Classic, Ambience (your", "phone's own accent colour,", "in shades) or a bold, fixed", "look. Left, right: choose."},
           f.places.isEmpty() ? new String[]{"Press OK to pick your city.", "The forecast is from", "open-meteo.com, once an", "hour at most.", "Off: nothing is asked."}
             : city.isEmpty() ? new String[]{"Off: nothing is asked.", "Left, right: your cities.", "OK: add or remove one."}
             : new String[]{"Left, right: your cities, or", "Off. OK: add or remove one.", on ? "Close the phone now and" : "Turn on the front screen", on ? "this city shows first." : "above to see it there.", "From open-meteo.com."}};
         String clock = f.plain ? "plain" : "clock";
-        String[] pictures = {clock, clock, f.mine ? "message" : "news", f.hidden ? "hidden" : "message", f.dark ? null : f.hidden ? "hidden" : "message", "weather"};
+        String[] pictures = {clock, clock, f.mine ? "message" : "news", f.hidden ? "hidden" : "message", f.dark ? null : f.hidden ? "hidden" : "message", clock, "weather"};
         int at = Math.min(m.sel, WEATHER);
         preview(c, 274, pictures[at], at == WEATHER ? city : "", on && (at != WEATHER || !city.isEmpty()));
         for (int i = 0; i < words[at].length; i++) text(c, words[at][i], TEXT, 289 + i * 21, 16, GREY, Paint.Align.LEFT, 198);

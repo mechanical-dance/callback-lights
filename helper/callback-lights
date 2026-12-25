@@ -141,7 +141,7 @@ front() {
     tell front "old $id"
   elif [ "$(choice view)" = on ] && [ "$(cat "$D/front" 2> /dev/null)" != "failed $id" ]; then
     # What was chosen, all at once: the page may be about to show it.
-    { echo "[/]"; for k in signal apps names message quiet place places; do echo "$k=\"$(choice $k)\""; done; } | conf load $OURS/ || return
+    { echo "[/]"; for k in signal apps names message theme quiet place places; do echo "$k=\"$(choice $k)\""; done; } | conf load $OURS/ || return
     # Its two small programs: the volume keys while the phone is shut, and the charger's cable.
     systemctl start callback-lights-keys callback-lights-cable
     # Someone may have a page of their own there: kept, to be put back.

@@ -5,7 +5,8 @@
 const fs = require('fs'), zlib = require('zlib'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.join(root, 'assets/front');
 const D = new Function(fs.readFileSync(path.join(root, 'helper/front/Draw.js'), 'utf8').replace('.pragma library', '') +
-  ';return { news, newsLines, face, board, dotsMid, bigClock, weather, word, music, musicLines, alarm, clear, clearLines, dots, dot, wide, clock, glow, BIG, BOLT, YELLOW, SMALL, WHITE, BLUE }')();
+  ';return { news, newsLines, face, board, dotsMid, bigClock, weather, word, music, musicLines, alarm, clear, clearLines, dots, dot, wide, clock, glow, BIG, BOLT, YELLOW, SMALL, WHITE, BLUE, ' +
+  'setTheme, colors, THEMES, hexToRgb }')();
 
 function png(file, w, h, at) { // at(x, y) = colour as 0xRRGGBB, or -1 for none
   const seen = new Map(), rows = Buffer.alloc((w + 1) * h);
@@ -72,3 +73,32 @@ png(path.join(root, 'docs/front.png'), W, H, (x, y) => {
   const i = x % 280, j = y % 344;
   return i < 256 && j < 320 ? eight[Math.floor(y / 344) * 4 + Math.floor(x / 280)][(j >> 1) * 128 + (i >> 1)] : -1;
 });
+
+// Theme previews, for review only: one picture per Theme setting, several pages each, the real
+// drawing code of the front screen.  node dev/front-preview.js --themes <output-dir>
+const themeArg = process.argv.indexOf('--themes');
+if (themeArg >= 0) {
+  const outDir = process.argv[themeArg + 1] || path.join(root, 'theme-previews');
+  fs.mkdirSync(outDir, { recursive: true });
+  // Ambience is shown for a sample accent colour; on the phone it comes from Theme.highlightColor.
+  const ids = Object.keys(D.THEMES).concat('ambience'), ambienceSample = '#7c3aed';
+  for (const id of ids) {
+    D.setTheme(id, id === 'ambience' ? ambienceSample : undefined);
+    const charge = c => {
+      D.board(c); D.dotsMid(c, D.BIG, '79', 8, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '%', 22, D.colors().WHITE, 23.5); D.dotsMid(c, D.SMALL, '18:40', 32, D.colors().WHITE)
+      D.BOLT.forEach((row, r) => { c.fillStyle = D.BOLT.length - 1 - r < Math.round(0.79 * D.BOLT.length) ? D.colors().YELLOW : '#3a3a3a'; [...row].forEach((x, i) => x === '#' && D.dot(c, i + 1, r + 2)); })
+    };
+    const missed = c => D.news(c, 'missed', t, D.newsLines('missed', 'Marko', ''), 0, '', '#e5484d', true, '')
+    const weather = c => D.weather(c, { city: 'Zagreb', now: 8, code: 61, day: true, high: 9, low: 5 }, 3)
+    const frames = [clock, mia, missed, music, charge, weather, c => D.alarm(c, 7, 0, 'ALARM', true), call].map(pixels)
+    const cols = 4, pw = 256 + 8, ph = 320 + 8, W2 = cols * pw, H2 = Math.ceil(frames.length / cols) * ph
+    png(path.join(outDir, 'theme-' + id + '.png'), W2, H2, (x, y) => {
+      const col = Math.floor(x / pw), row = Math.floor(y / ph), i = row * cols + col
+      const ix = x % pw, iy = y % ph
+      if (ix >= 256 || iy >= 320) return -1
+      return frames[i] ? frames[i][(iy >> 1) * 128 + (ix >> 1)] : -1
+    })
+  }
+  D.setTheme('classic') // leave the module as the rest of this script expects
+  console.log('Theme previews written to ' + outDir + ' for: ' + ids.join(', '))
+}

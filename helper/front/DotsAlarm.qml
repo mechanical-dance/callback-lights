@@ -13,6 +13,8 @@ Item {
     property string below
     property bool ringing
     property bool blink: true
+    property int theme: 0
+    onThemeChanged: board.requestPaint()
     onHourChanged: board.requestPaint()
     onMinuteChanged: board.requestPaint()
     onBelowChanged: board.requestPaint()

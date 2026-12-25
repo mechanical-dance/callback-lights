@@ -10,6 +10,8 @@ Item {
     property real t
     readonly property bool full: level >= 100
     readonly property bool moving: !full
+    property int theme: 0
+    onThemeChanged: { board.requestPaint(); bolt.requestPaint() }
     onTimeChanged: board.requestPaint()
     onLevelChanged: { board.requestPaint(); bolt.requestPaint() }
     onTChanged: bolt.requestPaint()
@@ -35,7 +37,7 @@ Item {
             ctx.clearRect(0, 0, 128, 160)
             for (var r = 0; r < rows; r++) {
                 var up = rows - 1 - r
-                ctx.fillStyle = up < on ? (s.full ? D.YELLOW : D.glow([245, 192, 0], 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
+                ctx.fillStyle = up < on ? (s.full ? D.YELLOW : D.glow(D.hexToRgb(D.YELLOW), 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
                               : up === on && s.t % 1.2 < 0.6 ? D.YELLOW : "#3a3a3a"
                 for (var c = 0; c < D.BOLT[r].length; c++)
                     if (D.BOLT[r].charAt(c) === "#") D.dot(ctx, c + 1, r + 2)

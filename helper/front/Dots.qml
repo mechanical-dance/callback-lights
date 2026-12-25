@@ -10,6 +10,8 @@ Item {
     property real t
     property var signs: null        // from Network.qml
     property bool colon: true
+    property int theme: 0           // bumped whenever the front screen's theme changes, to repaint with it
+    onThemeChanged: board.requestPaint()
     onSignsChanged: board.requestPaint()
     onTimeChanged: board.requestPaint()
     onLevelChanged: board.requestPaint()

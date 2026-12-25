@@ -2,7 +2,99 @@
 
 // Shared drawing for the front screen. Everything sits on whole pixels of the 128 x 160 panel.
 
-var WHITE = "#ffffff", GREY = "#a8a8a8", LOW = "#ff5040", WARM = "#ffd8a0", BLUE = "#5ab9ff", CORAL = "#ff7a5c", YELLOW = "#f5c000", GREEN = "#18c418"
+// ---------- theme: every coloured element on the board follows one of these ----------
+// Classic is today's fixed colours; Ambience takes shades of the phone's own ambience colour
+// (monochrome: the same hue throughout, only how light each role is differs); the rest are bold,
+// fixed Y2K-ish looks. "white" is always kept close to white so that text stays legible on the
+// board's black background.
+var THEMES = {
+    classic:    { white: "#ffffff", grey: "#a8a8a8", low: "#ff5040", warm: "#ffd8a0", blue: "#5ab9ff", coral: "#ff7a5c", yellow: "#f5c000", green: "#18c418", amber: "#ff9a3c" },
+    icecream:   { white: "#fff8f0", grey: "#d8c6e0", low: "#ff6f91", warm: "#ffe0b2", blue: "#a7d8ff", coral: "#ffb7a0", yellow: "#ffe68a", green: "#9be8c4", amber: "#ffcc80" },
+    strawberry: { white: "#fff0f4", grey: "#e3b8c8", low: "#ff2d6e", warm: "#ffd9e3", blue: "#ffaec9", coral: "#ff85a2", yellow: "#fff2b8", green: "#8fd4a0", amber: "#f4a261" },
+    // no red in the sea: low (warnings) is a 50/50 mix of Classic's low and this theme's own blue
+    aquamarine: { white: "#eafffa", grey: "#8fd9cf", low: "#919282", warm: "#c8fff0", blue: "#22d3c4", coral: "#4dd0c7", yellow: "#b2fff0", green: "#1fcf9e", amber: "#5fe0c0" },
+    bubblegum:  { white: "#fff0ff", grey: "#d9a8e0", low: "#ff2e9b", warm: "#ffd6f5", blue: "#c084fc", coral: "#ff6ec7", yellow: "#ffe066", green: "#a1f0c4", amber: "#ff8fd0" },
+    tangerine:  { white: "#fff6e8", grey: "#ffcc99", low: "#ff3b1f", warm: "#ffe0b3", blue: "#ff914d", coral: "#ff7a3d", yellow: "#ffcf3f", green: "#d9f23d", amber: "#ff8c3d" },
+    // Edgier, bolder looks: a skate deck and a nu-metal poster.
+    skater:     { white: "#f2ede1", grey: "#8a8a82", low: "#d7263d", warm: "#c2b280", blue: "#e4572e", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552" },
+    numetal:    { white: "#e6e6e6", grey: "#9a9a9a", low: "#b00020", warm: "#8a8f98", blue: "#c81e3a", coral: "#ff4500", yellow: "#ffcc00", green: "#5a5f52", amber: "#a64b2a" }
+}
+// Hex (#rrggbb, or longer: only the last 6 digits count, so a Qt colour's toString() works too)
+function hexToRgb(hex) { var h = hex.replace("#", ""); if (h.length > 6) h = h.slice(-6); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
+function rgbToHex(rgb) { return "#" + rgb.map(function(v) { var s = Math.max(0, Math.min(255, Math.round(v))).toString(16); return s.length < 2 ? "0" + s : s }).join("") }
+function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), h = 0, s = 0, l = (max + min) / 2
+    if (max !== min) {
+        var d = max - min
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+        else if (max === g) h = (b - r) / d + 2
+        else h = (r - g) / d + 4
+        h /= 6
+    }
+    return [h, s, l]
+}
+function hue2rgb(p, q, t) {
+    if (t < 0) t += 1
+    if (t > 1) t -= 1
+    if (t < 1 / 6) return p + (q - p) * 6 * t
+    if (t < 1 / 2) return q
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+    return p
+}
+function hslToRgb(h, s, l) {
+    if (s === 0) return [l * 255, l * 255, l * 255]
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q
+    return [hue2rgb(p, q, h + 1 / 3) * 255, hue2rgb(p, q, h) * 255, hue2rgb(p, q, h - 1 / 3) * 255]
+}
+function shade(h, s, l) { return rgbToHex(hslToRgb(h, s, l)) }
+// A straight 50/50 mix of two colours' own RGB channels
+function mix(a, b) {
+    var ra = hexToRgb(a), rb = hexToRgb(b)
+    return rgbToHex([(ra[0] + rb[0]) / 2, (ra[1] + rb[1]) / 2, (ra[2] + rb[2]) / 2])
+}
+// Every role the same hue as the phone's ambience colour, each at a lightness of its own, so that
+// it reads against the board's black whatever the ambience's own lightness is
+function monochrome(hex) {
+    var hsl = rgbToHsl.apply(null, hexToRgb(hex)), h = hsl[0], s = Math.max(0.15, Math.min(hsl[1], 0.85))
+    return {
+        white: shade(h, Math.min(s, 0.2), 0.95), warm: shade(h, s * 0.6, 0.85), yellow: shade(h, s * 0.7, 0.8),
+        blue: shade(h, s, 0.68), green: shade(h, s, 0.6), amber: shade(h, Math.max(s, 0.5), 0.58),
+        coral: shade(h, s, 0.55), grey: shade(h, s * 0.35, 0.7), low: shade(h, Math.max(s, 0.6), 0.5)
+    }
+}
+var WHITE, GREY, LOW, WARM, BLUE, CORAL, YELLOW, GREEN, AMBER, INK
+function applyPalette(p) {
+    WHITE = p.white; GREY = p.grey; LOW = p.low; WARM = p.warm; BLUE = p.blue; CORAL = p.coral; YELLOW = p.yellow; GREEN = p.green; AMBER = p.amber
+    INK = { "Y": YELLOW, "W": WHITE, "G": GREY, "B": BLUE, "M": WARM, "A": AMBER }
+}
+var THEME = "classic"
+applyPalette(THEMES.classic)
+// name: one of THEMES, or "ambience"; accent: the phone's own ambience colour, only used then
+function setTheme(name, accent) {
+    THEME = name
+    applyPalette(name === "ambience" ? monochrome(accent || THEMES.classic.blue) : THEMES[name] || THEMES.classic)
+}
+// The current palette, read fresh (unlike destructuring the exports once, which only sees classic)
+function colors() { return { WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER } }
+// A message's own app, WhatsApp green and the rest: in Classic exactly as it always was, so an app is
+// known at a glance. Elsewhere it is a straight 50/50 mix of the app's own colour and the theme's
+// main colour (BLUE). Nu-Metal keeps the app's hue; Ambience is one colour.
+function brand(hex) {
+    if (THEME === "classic" || !hex) return hex
+    if (THEME === "numetal") {
+        var hsl = rgbToHsl.apply(null, hexToRgb(hex)), g = rgbToHsl.apply(null, hexToRgb(GREEN))
+        return shade(hsl[0], g[1], g[2])
+    }
+    if (THEME === "ambience") return BLUE
+    return mix(hex, BLUE)
+}
+// A call's handset: green or red as far as the theme allows, and the cross says it was missed
+function handset(kind) {
+    if (THEME === "classic" || THEME === "numetal") return kind === "call" ? GREEN : LOW
+    return brand(kind === "call" ? THEMES.classic.green : THEMES.classic.low)
+}
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 function two(n) { return (n < 10 ? "0" : "") + n }
@@ -206,7 +298,6 @@ var CELL = ["##################..","##################..","##..............##.."
             "##..............####","##..............####","##..............##..","##################..","##################.."]
 
 // ---------- alarm ----------
-var AMBER = "#ff9a3c"
 var ALARM = [".##.......##.","###..###..###","##.##...##.##","..#...#...#..",".#....#....#.",".#....#....#.",".#....###..#.",".#.........#.","..#.......#..","...##...##...","..#..###..#.."]
 var RINGS = ["..#...............#..",".#.................#.","#...................#","#...................#","#...................#",".#.................#.","..#...............#.."]
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
@@ -401,7 +492,6 @@ function music(ctx, time, lines, from, skip) {
 }
 
 // ---------- weather ----------
-var INK = { "Y": YELLOW, "W": WHITE, "G": GREY, "B": BLUE, "M": WARM, "A": AMBER }
 function ink(ctx, rows, c, r) {
     for (var j = 0; j < rows.length; j++)
         for (var k = 0; k < rows[j].length; k++) {
@@ -518,6 +608,7 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app) {
+    tint = brand(tint)
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
@@ -535,7 +626,7 @@ function news(ctx, kind, time, lines, from, many, tint, blink, app) {
             }
     } else if (kind === "message") picture(ctx, BUBBLE, x, top, tint)
     else {
-        picture(ctx, HANDSET, x, top, kind === "call" ? GREEN : LOW)
+        picture(ctx, HANDSET, x, top, handset(kind))
         if (kind === "missed") picture(ctx, CROSS, x, top, WHITE)
         else if (blink) picture(ctx, WAVES, x, top, WHITE)
     }

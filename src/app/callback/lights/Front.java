@@ -15,6 +15,11 @@ class Front {
   boolean on, plain, mine, hidden, dark;
   /** Name|latitude|longitude, and |F where Fahrenheit is usual: the city that shows first. Without weather place is empty; city stays, to come back to. */
   String place = "", city = "", apps = "all", quiet = "", id = "";
+  /** Every coloured element on the board, one look: classic (today's fixed colours), ambience (shades of the
+   *  phone's own ambience colour) or one of the fixed, bold looks. Kept in THEMES, Main.java and Draw.js alike. */
+  String theme = "classic";
+  static final String[] THEMES = {"classic", "ambience", "icecream", "strawberry", "aquamarine", "bubblegum", "tangerine", "skater", "numetal"};
+  static final String[] THEME_NAMES = {"Classic", "Ambience", "Ice Cream", "Strawberry Shortcake", "Aquamarine", "Bubblegum", "Tangerine Dream", "Skater", "Nu-Metal"};
   /** All cities, in the order they were added, and the country of each. Every one is a page of the front screen, so not many. */
   static final int MOST = 3;
   final List<String> places = new ArrayList<>(), where = new ArrayList<>();
@@ -33,6 +38,7 @@ class Front {
           case "apps": f.apps = v; f.mine = !v.equals("all"); break;
           case "names": f.hidden = v.equals("hidden"); break;
           case "message": f.dark = v.equals("dark"); break;
+          case "theme": if (Arrays.asList(THEMES).contains(v)) f.theme = v; break;
           case "quiet": f.quiet = v; break;
           case "place": f.place = v; break;
           case "city": f.city = v; break;
@@ -54,7 +60,7 @@ class Front {
     File f = new File(c.getFilesDir(), "front.new");
     try (FileWriter w = new FileWriter(f)) {
       w.write("id=" + id + "\nview=" + (on ? "on" : "off") + "\nsignal=" + (plain ? "hidden" : "shown") + "\napps=" + apps + "\nnames=" + (hidden ? "hidden" : "shown")
-        + "\nmessage=" + (dark ? "dark" : "lights") + "\nquiet=" + quiet + "\nplace=" + place + "\ncity=" + city
+        + "\nmessage=" + (dark ? "dark" : "lights") + "\ntheme=" + theme + "\nquiet=" + quiet + "\nplace=" + place + "\ncity=" + city
         + "\nplaces=" + String.join(";", places) + "\nwhere=" + String.join(";", where.subList(0, places.size())) + "\n");
     } catch (IOException e) { return false; }
     return f.renameTo(file(c));

@@ -25,7 +25,9 @@ Item {
     readonly property bool moving: more > 0
     readonly property int from: moving ? Math.floor(t / 2) % (more + 1) : 0
     property bool blink: true
+    property int theme: 0
 
+    onThemeChanged: board.requestPaint()
     onTimeChanged: board.requestPaint()
     onLevelChanged: board.requestPaint()
     onCountChanged: board.requestPaint()

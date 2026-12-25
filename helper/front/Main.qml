@@ -15,6 +15,7 @@ import Nemo.FileManager 1.0
 import Amber.Mpris 1.0
 import Nemo.Configuration 1.0
 import Nemo.KeepAlive 1.2
+import Sailfish.Silica 1.0
 import "Draw.js" as D
 
 Rectangle {
@@ -104,6 +105,15 @@ Rectangle {
     ConfigurationValue { id: coming; key: "/apps/lights-cover/message"; defaultValue: "lights" }                                  // a new one lights the cover, or it stays dark
     readonly property bool all: apps.value === "all"
     readonly property bool nameless: people.value === "hidden"
+    // Every coloured element on the board follows this: classic, ambience (shades of the phone's current
+    // ambience colour) or a fixed, bold look. Unverified on a phone: Theme.highlightColor is Silica's usual
+    // way at an ambience's accent colour, but this cover page has not been seen running on-device.
+    ConfigurationValue { id: themeChoice; key: "/apps/lights-cover/theme"; defaultValue: "classic"; onValueChanged: applyTheme() }
+    property color ambienceColor: Theme.highlightColor
+    onAmbienceColorChanged: if (themeChoice.value === "ambience") applyTheme()
+    property int themeGen: 0   // bumped whenever the palette changes, so that every page's Canvas repaints
+    function applyTheme() { D.setTheme(themeChoice.value, themeChoice.value === "ambience" ? ambienceColor.toString() : undefined); themeGen++ }
+    Component.onCompleted: applyTheme()
     ConfigurationValue { id: quiet; key: "/apps/lights-cover/quiet"; defaultValue: "" }                                          // the app's quiet hours: 23-7, or none
     // And in the phone's settings: do not disturb, 24 or 12 hours
     ConfigurationValue { id: disturb; key: "/lipstick/do_not_disturb"; defaultValue: false }
@@ -833,6 +843,7 @@ Rectangle {
                 Binding { target: view.item; property: "artist"; value: root.artist; when: modelData === "DotsMusic" }
                 Binding { target: view.item; property: "skip"; value: root.skip; when: modelData === "DotsMusic" }
                 Binding { target: view.item; property: "t"; value: view.on ? root.t : 0 }
+                Binding { target: view.item; property: "theme"; value: root.themeGen }
             }
         }
     }
@@ -842,6 +853,7 @@ Rectangle {
         x: 128 - root.shift
         visible: root.shift > 0
         source: "DotsClear.qml"
+        Binding { target: question.item; property: "theme"; value: root.themeGen }
         Binding { target: question.item; property: "kind"; value: root.clearing && root.clearing.source === "DotsMissed.qml" ? "missed" : "message"; when: !!root.clearing }
         Binding { target: question.item; property: "who"; value: root.clearing ? root.clearing.who : ""; when: !!root.clearing }
         Binding { target: question.item; property: "app"; value: root.clearing && !root.clearing.sms ? root.clearing.app : ""; when: !!root.clearing }

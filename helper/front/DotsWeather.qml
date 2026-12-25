@@ -11,6 +11,8 @@ Item {
     property var weather: null
     readonly property bool moving: true
     readonly property int step: Math.floor(t * 4)
+    property int theme: 0
+    onThemeChanged: board.requestPaint()
     onWeatherChanged: board.requestPaint()
     onStepChanged: board.requestPaint()
 
