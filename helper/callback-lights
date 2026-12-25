@@ -39,6 +39,13 @@ blue() {
     tell blue $want
 }
 
+# Which end of a USB-C cable the phone asks to be, as chosen on the Tweaks page: "source" (host) or "sink"
+# (device, the phone's own choice). It counts from the next time something is plugged in.
+usbrole() {
+  case "$(head -c 6 "$A/usb-role" 2>/dev/null)" in source*) want=source ;; sink*) want=sink ;; *) return 0 ;; esac
+  echo $want > /sys/class/typec/port0/preferred_role && tell usb-role $want
+} 2> /dev/null
+
 # How bright the light behind the number keys is, as chosen on the Tweaks page: "off", a percentage or "full", and a
 # number that is new each time. The phone itself only knows on and off: off is its own switch (Settings, Keypad), and
 # the small program keeps it dark, as the phone lights the keys when it is closed on the charger, switch or not. The
@@ -226,6 +233,26 @@ cable() {
   done
 }
 
+# ---- USB-C audio: pause when it is pulled out ----
+# The phone moves the sound to its speaker then and plays on. Players are paused instead, as when a
+# Bluetooth headset drops.
+pause() {
+  # Not while the sound goes to a Bluetooth device: what was pulled out was not in use.
+  case "$($R ActiveRoutes 2> /dev/null | cut -d'"' -f2)" in bluetooth*) return ;; esac
+  for p in $(user busctl --user list --no-legend | awk '$1 ~ /^org\.mpris\.MediaPlayer2\./ { print $1 }'); do
+    user busctl --user --timeout=2 call "$p" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Pause > /dev/null &
+  done
+  wait
+}
+# One line from udevadm for each change: a sound card on USB that goes away is what counts.
+unplugs() {
+  while read -r l; do
+    # The card itself, not its parts (card1/controlC1).
+    case $l in *" remove "*/usb*/sound/card[0-9]" (sound)"|*" remove "*/usb*/sound/card[0-9][0-9]" (sound)") pause ;; esac
+  done
+}
+usb() { udevadm monitor --udev --subsystem-match=sound | unplugs; }
+
 # Asks the loop below to apply it again.
 kick() { [ -e /run/callback-lights-wifi ] || : > /run/callback-lights-wifi; }
 
@@ -281,7 +308,7 @@ saved() { head -c 20000 "$A/$1" 2> /dev/null; }
 watch() {
   bell= pipe= isold= showlast=start
   rm -f $BELL; mkfifo -m 600 $BELL && exec 3<> $BELL && pipe=yes
-  last= asked= bluelast= soundlast=start frontlast=start keypadlast=start
+  last= asked= bluelast= usblast= soundlast=start frontlast=start keypadlast=start
   shown= home= asks= start1= start2= start3=
   [ -e /home/.appsupport ] || keypad
   # Early after a restart the battery reads -1 for a while: wait for it, a minute at most.
@@ -304,6 +331,8 @@ watch() {
     fi
     b=$(saved blue-light)
     [ "$b" != "$bluelast" ] && { bluelast=$b; [ -n "$b" ] && blue; }
+    u=$(saved usb-role)
+    [ "$u" != "$usblast" ] && { usblast=$u; [ -n "$u" ] && usbrole; }
     o=$(saved sound)
     [ "$o" != "$soundlast" ] && { soundlast=$o; [ -n "$o" ] && sound || route; }
     k=$(saved keypad-light)
@@ -370,8 +399,11 @@ parse() {
 [ "$1" = parse ] && { parse; exit; }
 [ "$1" = wifi ] && { wifi "$2"; exit; }
 [ "$1" = cable ] && { cable; exit; }
+[ "$1" = unplugs ] && { unplugs; exit; } # for trying it: udevadm lines on stdin
+[ "$1" = usb-default ] && { echo sink > /sys/class/typec/port0/preferred_role; exit 0; } 2> /dev/null
 [ "$1" = sound-auto ] && { $R Prefer suu speaker 1 0; $R Prefer suu bluetootha2dp 145 0; exit 0; } > /dev/null 2>&1
 watch &
+usb &
 S="type='signal',interface='com.nokia.mce.signal',member="
 R="type='method_call',interface='com.nokia.mce.request',member="
 dbus-monitor --system "${R}'req_led_pattern_activate'" "${R}'req_led_pattern_deactivate'" "${S}'sig_call_state_ind'" "${S}'charger_state_ind'" "${S}'battery_status_ind'" "${S}'tklock_mode_ind'" "${S}'config_change_ind',arg0='$KEYPAD'" \

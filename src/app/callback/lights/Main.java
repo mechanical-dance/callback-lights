@@ -200,12 +200,24 @@ public class Main extends Activity {
   /** The phone has no Bluetooth device it could send sound to. A helper before 1.9.9 does not say. */
   boolean noBluetooth() { return "no".equals(Events.read(new File(Events.dir(this), "bluetooth"))); }
 
+  /** Which end of a USB-C cable the phone asks to be: "source" = host, "sink" = device (the phone's own choice).
+   *  Without a choice nothing is touched. The helper reads it. */
+  File usbFile() { return new File(getFilesDir(), "usb-role"); }
+  boolean usbHost() { return "source".equals(Events.read(usbFile())); }
+  void setUsbHost(boolean host) {
+    try (java.io.FileWriter w = new java.io.FileWriter(usbFile())) { w.write(host ? "source\n" : "sink\n"); }
+    catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Could not save", android.widget.Toast.LENGTH_LONG).show(); }
+    view.invalidate();
+  }
+  String usbDone() { return Events.read(new File(Events.dir(this), "usb-role")); }
+
   /** Left and right on a Tweaks row. */
   void tweak(int d) {
     if (sel == 0) setKeypad((keypad() + d + KEYPAD.length) % KEYPAD.length);
     else if (sel == 1) setSound((sound() + d + SOUND.length) % SOUND.length);
     else if (sel == 2) setWifi(!"off".equals(wifi()));
-    else setBlue(!blue());
+    else if (sel == 3) setBlue(!blue());
+    else setUsbHost(!usbHost());
   }
 
   // ---- front screen: what is chosen here the helper gives to the phone's home screen ----
@@ -387,7 +399,7 @@ public class Main extends Activity {
 
   // ---- what the keys do ----
 
-  int count() { return screen == MENU ? ROWS.length : screen == FRONT ? (frontReady() ? WEATHER + 1 : 1) : screen == CITY ? found.size() : screen == CITIES ? Math.min(Front.MOST, front.places.size() + 1) : screen == GUIDE ? PAGES.length - 2 : screen == UPDATES ? 1 + (busy() ? 0 : downloads().size()) : screen == BATTERY ? 1 : screen == TWEAKS ? (Events.helper(this) ? 4 : 1) : screen == HOME ? apps.size() : screen == ADD ? more.size() : screen == PEOPLE ? chats.size() : screen == QUIET ? 3 : removeRow() + 1; }
+  int count() { return screen == MENU ? ROWS.length : screen == FRONT ? (frontReady() ? WEATHER + 1 : 1) : screen == CITY ? found.size() : screen == CITIES ? Math.min(Front.MOST, front.places.size() + 1) : screen == GUIDE ? PAGES.length - 2 : screen == UPDATES ? 1 + (busy() ? 0 : downloads().size()) : screen == BATTERY ? 1 : screen == TWEAKS ? (Events.helper(this) ? 5 : 1) : screen == HOME ? apps.size() : screen == ADD ? more.size() : screen == PEOPLE ? chats.size() : screen == QUIET ? 3 : removeRow() + 1; }
 
   /** On the page of an app, calls or SMS, row 6 leads to its people. */
   boolean hasPeople() { String k = apps.get(app)[0]; return !Rule.isPerson(k) && (!k.startsWith("@") || k.equals(Events.CALL) || k.equals(Events.MISSED) || k.equals(Events.SMS)); }
@@ -878,16 +890,19 @@ public class Main extends Activity {
         } else {
           int keys = m.keypad();
           boolean dims = !m.keypadSwitch().isEmpty();
-          option(c, 0, 46, 44, "Keypad light", dims ? Main.KEYPAD_NAMES[keys] : "–");
+          option(c, 0, 46, 38, "Keypad light", dims ? Main.KEYPAD_NAMES[keys] : "–");
           int snd = m.sound();
-          option(c, 1, 90, 44, "Sound out", Main.SOUND_NAMES[snd]);
+          option(c, 1, 84, 38, "Sound out", Main.SOUND_NAMES[snd]);
           String w = m.wifi();
           boolean off = "off".equals(w);
-          option(c, 2, 134, 44, "IPv6 on Wi-Fi", off ? "Off" : "On");
+          option(c, 2, 122, 38, "IPv6 on Wi-Fi", off ? "Off" : "On");
           boolean blue = m.blue();
-          option(c, 3, 178, 44, "Blue light", blue ? "On" : "Off");
+          option(c, 3, 160, 38, "Blue light", blue ? "On" : "Off");
+          boolean host = m.usbHost();
+          option(c, 4, 198, 38, "USB prefers", host ? "Host" : "Device");
           waits = !w.isEmpty() && !w.equals(m.wifiDone()) || m.blueFile().exists() && !(blue ? "on" : "off").equals(m.blueDone())
-            || dims && m.keypadWaits() || m.soundFile().exists() && !Main.SOUND[snd].equals(m.soundDone());
+            || dims && m.keypadWaits() || m.soundFile().exists() && !Main.SOUND[snd].equals(m.soundDone())
+            || m.usbFile().exists() && !(host ? "source" : "sink").equals(m.usbDone());
           if (m.sel == 0) {
             if (!dims) note(c, 248, "This needs the newest helper:", "choose Helper in the menu and press", "Update.");
             else if (m.keypadDone().startsWith("no")) note(c, 248, "This version of Sailfish OS lets the", "keys only be off or full.");
@@ -906,8 +921,10 @@ public class Main extends Activity {
           }
           else if (m.sel == 2) note(c, 248, "Some home routers wake the phone", "every few seconds over IPv6. Off", "saves battery then: on one phone", "standby went from 3.5 to 5 days.",
             "Wi-Fi still works, over IPv4.", "Mobile data is not changed.");
-          else note(c, 248, "The phone's own blue light for chats.", "The helper turns it off, so it does", "not mix with your colours in Lights.",
+          else if (m.sel == 3) note(c, 248, "The phone's own blue light for chats.", "The helper turns it off, so it does", "not mix with your colours in Lights.",
             "On: the phone blinks blue as well.", "Blue is still yours to pick for", "any app in Notifications.");
+          else note(c, 248, "For gear that can be host or device,", "such as some audio interfaces.", "Host: the phone runs it and powers", "it, so the battery drains faster.",
+            "Device: the other end runs it.", "Plug in again after a change.");
         }
       } else if (m.screen == UPDATES) {
         title = "Updates"; right = m.updates() ? "Check now" : "";
@@ -951,7 +968,7 @@ public class Main extends Activity {
         title = "Helper";
         String hv = m.helperVersion(); boolean behind = m.helperBehind();
         if (behind) { right = "Update"; postInvalidateDelayed(1000); } // notices when it is done
-        note(c, 80, "The helper" + (hv.contains(".") ? " " + hv : "") + " is installed.", "", "Calls, Missed call, SMS, Charging,", "Battery full and Battery low are", "at the top of Notifications.", "", "The phone's own blue light is " + (m.blue() ? "on." : "off."), m.blue() ? "" : "Want it back? Tweaks, Blue light.", "",
+        note(c, 80, "The helper" + (hv.contains(".") ? " " + hv : "") + " is installed.", "", "Calls, Missed call, SMS, Charging,", "Battery full and Battery low are", "at the top of Notifications.", "", "USB-C audio is enabled.", "", "The phone's own blue light is " + (m.blue() ? "on." : "off."), m.blue() ? "" : "Want it back? Tweaks, Blue light.", "",
           behind ? "It is older than Lights. Press Update," : "New versions: see Updates in the", behind ? "then tap the file to install it." : "menu. One file updates both.");
         tap(0, 46, 320, H - 44, m::ok);
       } else if (m.screen == HELPER) {
@@ -960,7 +977,7 @@ public class Main extends Activity {
         if (m.fetched) note(c, 70, "The white page stays empty. That is", "normal: close it, the file is on the", "phone in a moment.", "",
           "1. Open Files, then Downloads.", "2. Tap lights-helper.rpm and install", "    it. If there are more, any will do.", "3. Come back here.", "",
           "If the phone refuses, allow", "Untrusted software in Settings.", "Download gets the file once more.");
-        else note(c, 70, "The helper adds calls, SMS and", "charging, runs as root, and turns off", "the blue light (back on in Tweaks).", "",
+        else note(c, 70, "The helper adds calls, SMS, charging", "and USB-C audio. Runs as root, turns", "off the blue light (back on in Tweaks).", "",
           "1. Press Download. A white browser", "    page opens and stays empty: that is", "    normal, the file is downloading.",
           "2. Open Files, then Downloads, and", "    tap lights-helper.rpm.", "3. Install it and come back here.", "",
           "Needs internet and Untrusted", "software allowed in Settings. Front", "screen, Battery, Tweaks need it too.");
