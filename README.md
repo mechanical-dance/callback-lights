@@ -133,9 +133,9 @@ Remove **Lights helper** from the phone's app grid, like any other app. The phon
 - only if you turn on **Front screen**: shows its own page on the outer screen instead of the phone's, and runs two small services for it (volume keys and charger cable). Turning it off, or removing the helper, brings the phone's own back
 - adds the **Lights helper** icon, which is there only so that you can remove the helper
 - switches off seven of the phone's own light patterns (incoming call, missed call, SMS, chat message, charging, battery full, battery low), so the two don't fight over the lights
-- turns on USB-C audio (headphones, audio interfaces) and pauses the players when a USB sound device is pulled out. Removing the helper turns USB audio off again
+- turns on USB-C audio (headphones, audio interfaces) and pauses the players when a USB sound device is pulled out. Sound and microphone move to the device by themselves. Removing the helper turns USB audio off again
 - only if you choose it on the Tweaks page: turns IPv6 off for your Wi-Fi networks. Removing the helper turns it back on for the networks in range
-- only if you choose it on the Tweaks page: turns the phone's own blue light for chats back on, or asks the phone to prefer the speaker or Bluetooth for sound. Removing the helper lets the phone decide again
+- only if you choose it on the Tweaks page: turns the phone's own blue light for chats back on, makes the phone prefer being USB host or device (host drains the battery faster), or asks the phone to prefer the speaker or Bluetooth for sound. Removing the helper lets the phone decide again
 - only if you choose it on the Tweaks page: turns the phone's own **Keypad backlight** setting on or off, and runs a small program that makes that light weaker while it is on. The brightness is kept in `/var/lib/callback-lights` too, so that it is right already where you type the first password after a restart. Removing the helper stops the program, and the light is at full again
 
 ## Front screen
