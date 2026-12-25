@@ -744,12 +744,12 @@ public class Main extends Activity {
     /** The theme's blue, as in Draw.js. */
     int cityColour() {
       switch (m.front.theme) {
-        case "icecream": return 0xffa7d8ff;
-        case "strawberry": return 0xffffaec9;
-        case "aquamarine": return 0xff22d3c4;
-        case "bubblegum": return 0xffc084fc;
-        case "tangerine": return 0xffff914d;
-        case "skater": return 0xffe4572e;
+        case "icecream": return 0xff52b8ff;
+        case "strawberry": return 0xffff5c9d;
+        case "aquamarine": return 0xff00e6c8;
+        case "bubblegum": return 0xffb04dff;
+        case "tangerine": return 0xffff7410;
+        case "skater": return 0xffff4a12;
         case "numetal": return 0xffc81e3a;
         case "ambience": return 0xff7c3aed;
         default: return 0xff5ab9ff;

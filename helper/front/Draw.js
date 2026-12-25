@@ -5,18 +5,18 @@
 // ---------- theme: every coloured element on the board follows one of these ----------
 // Classic is today's fixed colours; Ambience takes shades of the phone's own ambience colour
 // (monochrome: the same hue throughout, only how light each role is differs); the rest are bold,
-// fixed Y2K-ish looks. "white" is always kept close to white so that text stays legible on the
-// board's black background.
+// fixed Y2K-ish looks. "white" is the colour of the text: in the themes it is a light, strongly
+// saturated shade of the theme's own, as the panel washes pale colours out. Classic and Nu-Metal keep theirs.
 var THEMES = {
     classic:    { white: "#ffffff", grey: "#a8a8a8", low: "#ff5040", warm: "#ffd8a0", blue: "#5ab9ff", coral: "#ff7a5c", yellow: "#f5c000", green: "#18c418", amber: "#ff9a3c" },
-    icecream:   { white: "#fff8f0", grey: "#d8c6e0", low: "#ff6f91", warm: "#ffe0b2", blue: "#a7d8ff", coral: "#ffb7a0", yellow: "#ffe68a", green: "#9be8c4", amber: "#ffcc80" },
-    strawberry: { white: "#fff0f4", grey: "#e3b8c8", low: "#ff2d6e", warm: "#ffd9e3", blue: "#ffaec9", coral: "#ff85a2", yellow: "#fff2b8", green: "#8fd4a0", amber: "#f4a261" },
+    icecream:   { white: "#94d4ff", grey: "#c79cff", low: "#ff6f91", warm: "#ffc870", blue: "#52b8ff", coral: "#ffb7a0", yellow: "#ffdd45", green: "#9be8c4", amber: "#ffcc80" },
+    strawberry: { white: "#ff9ec4", grey: "#ff72a8", low: "#ff2d6e", warm: "#ffb3c9", blue: "#ff5c9d", coral: "#ff85a2", yellow: "#ffe66b", green: "#8fd4a0", amber: "#f4a261" },
     // no red in the sea: low (warnings) is a 50/50 mix of Classic's low and this theme's own blue
-    aquamarine: { white: "#eafffa", grey: "#8fd9cf", low: "#919282", warm: "#c8fff0", blue: "#22d3c4", coral: "#4dd0c7", yellow: "#b2fff0", green: "#1fcf9e", amber: "#5fe0c0" },
-    bubblegum:  { white: "#fff0ff", grey: "#d9a8e0", low: "#ff2e9b", warm: "#ffd6f5", blue: "#c084fc", coral: "#ff6ec7", yellow: "#ffe066", green: "#a1f0c4", amber: "#ff8fd0" },
-    tangerine:  { white: "#fff6e8", grey: "#ffcc99", low: "#ff3b1f", warm: "#ffe0b3", blue: "#ff914d", coral: "#ff7a3d", yellow: "#ffcf3f", green: "#d9f23d", amber: "#ff8c3d" },
+    aquamarine: { white: "#73ffe4", grey: "#2ee6c9", low: "#919282", warm: "#8dffdc", blue: "#00e6c8", coral: "#4dd0c7", yellow: "#80ffe0", green: "#1fcf9e", amber: "#5fe0c0" },
+    bubblegum:  { white: "#e394ff", grey: "#c86eff", low: "#ff2e9b", warm: "#ffa8ee", blue: "#b04dff", coral: "#ff6ec7", yellow: "#ffd92e", green: "#a1f0c4", amber: "#ff8fd0" },
+    tangerine:  { white: "#ffb052", grey: "#ff9430", low: "#ff3b1f", warm: "#ffc470", blue: "#ff7410", coral: "#ff7a3d", yellow: "#ffc61a", green: "#d9f23d", amber: "#ff8c3d" },
     // Edgier, bolder looks: a skate deck and a nu-metal poster.
-    skater:     { white: "#f2ede1", grey: "#8a8a82", low: "#d7263d", warm: "#c2b280", blue: "#e4572e", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552" },
+    skater:     { white: "#ff9466", grey: "#e8734a", low: "#d7263d", warm: "#e6b84d", blue: "#ff4a12", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552" },
     numetal:    { white: "#e6e6e6", grey: "#9a9a9a", low: "#b00020", warm: "#8a8f98", blue: "#c81e3a", coral: "#ff4500", yellow: "#ffcc00", green: "#5a5f52", amber: "#a64b2a" }
 }
 // Hex (#rrggbb, or longer: only the last 6 digits count, so a Qt colour's toString() works too)
@@ -59,9 +59,9 @@ function mix(a, b) {
 function monochrome(hex) {
     var hsl = rgbToHsl.apply(null, hexToRgb(hex)), h = hsl[0], s = Math.max(0.15, Math.min(hsl[1], 0.85))
     return {
-        white: shade(h, Math.min(s, 0.2), 0.95), warm: shade(h, s * 0.6, 0.85), yellow: shade(h, s * 0.7, 0.8),
-        blue: shade(h, s, 0.68), green: shade(h, s, 0.6), amber: shade(h, Math.max(s, 0.5), 0.58),
-        coral: shade(h, s, 0.55), grey: shade(h, s * 0.35, 0.7), low: shade(h, Math.max(s, 0.6), 0.5)
+        white: shade(h, Math.max(s, 0.9), 0.8), warm: shade(h, Math.max(s, 0.8), 0.75), yellow: shade(h, s * 0.7, 0.8),
+        blue: shade(h, Math.max(s, 0.85), 0.64), green: shade(h, s, 0.6), amber: shade(h, Math.max(s, 0.5), 0.58),
+        coral: shade(h, s, 0.55), grey: shade(h, Math.max(s, 0.7), 0.68), low: shade(h, Math.max(s, 0.6), 0.5)
     }
 }
 var WHITE, GREY, LOW, WARM, BLUE, CORAL, YELLOW, GREEN, AMBER, INK
