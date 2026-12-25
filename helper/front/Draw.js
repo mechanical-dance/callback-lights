@@ -10,13 +10,13 @@
 var THEMES = {
     classic:    { white: "#ffffff", grey: "#a8a8a8", low: "#ff5040", warm: "#ffd8a0", blue: "#5ab9ff", coral: "#ff7a5c", yellow: "#f5c000", green: "#18c418", amber: "#ff9a3c" },
     icecream:   { white: "#94d4ff", grey: "#c79cff", low: "#ff6f91", warm: "#ffc870", blue: "#52b8ff", coral: "#ffb7a0", yellow: "#ffdd45", green: "#9be8c4", amber: "#ffcc80", date: "#ff7ab0", pct: "#4dffa8", head: "#ffdd45", name: "#c79cff" },
-    strawberry: { white: "#ff9ec4", grey: "#ff72a8", low: "#ff2d6e", warm: "#ffb3c9", blue: "#ff5c9d", coral: "#ff85a2", yellow: "#ffe66b", green: "#8fd4a0", amber: "#f4a261", date: "#ffd36b", pct: "#5ce06a", head: "#ffb3c9", name: "#ffd36b" },
+    strawberry: { white: "#ff9ec4", grey: "#ff72a8", low: "#ff2d6e", warm: "#ffb3c9", blue: "#ff5c9d", coral: "#ff85a2", yellow: "#ffe66b", green: "#ffb3c9", amber: "#ffc08a", date: "#ffe2ad", pct: "#ff9ec4", head: "#ffc9d8", name: "#ffe2ad" },
     // no red in the sea: low (warnings) is a 50/50 mix of Classic's low and this theme's own blue
-    aquamarine: { white: "#73ffe4", grey: "#2ee6c9", low: "#919282", warm: "#8dffdc", blue: "#00e6c8", coral: "#4dd0c7", yellow: "#80ffe0", green: "#1fcf9e", amber: "#5fe0c0", date: "#4db8ff", pct: "#8dff8d", head: "#b99cff", name: "#80ffe0" },
-    bubblegum:  { white: "#e394ff", grey: "#c86eff", low: "#ff2e9b", warm: "#ffa8ee", blue: "#b04dff", coral: "#ff6ec7", yellow: "#ffd92e", green: "#a1f0c4", amber: "#ff8fd0", date: "#4fd8ff", pct: "#ffe14d", head: "#b04dff", name: "#ff9ee0" },
-    tangerine:  { white: "#ffb052", grey: "#ff9430", low: "#ff3b1f", warm: "#ffc470", blue: "#ff7410", coral: "#ff7a3d", yellow: "#ffc61a", green: "#d9f23d", amber: "#ff8c3d", date: "#ff5c9d", pct: "#c6f23d", head: "#b97aff", name: "#ffc470" },
+    aquamarine: { white: "#73ffe4", grey: "#2ee6c9", low: "#919282", warm: "#8dffdc", blue: "#00e6c8", coral: "#4dd0c7", yellow: "#80ffe0", green: "#1fcf9e", amber: "#5fe0c0", date: "#4fdcff", pct: "#6dffb0", head: "#b8fff0", name: "#35e8ac" },
+    bubblegum:  { white: "#e394ff", grey: "#c86eff", low: "#ff2e9b", warm: "#ffa8ee", blue: "#ff5cc8", coral: "#ff6ec7", yellow: "#ffc2ee", green: "#8fe0ff", amber: "#ff8fd0", date: "#7fd8ff", pct: "#ff9ee0", head: "#d99cff", name: "#a8e4ff" },
+    tangerine:  { white: "#ffb052", grey: "#ff9430", low: "#ff3b1f", warm: "#ffc470", blue: "#ff7410", coral: "#ff7a3d", yellow: "#ffc61a", green: "#ffd23f", amber: "#ff8c3d", date: "#ff7450", pct: "#ffc61a", head: "#ffc490", name: "#ffe0a0" },
     // Edgier, bolder looks: a skate deck and a nu-metal poster.
-    skater:     { white: "#ff9466", grey: "#e8734a", low: "#d7263d", warm: "#e6b84d", blue: "#ff4a12", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552", date: "#2fd6c0", pct: "#ffb400", head: "#8fd47a", name: "#ffe8c0" },
+    skater:     { white: "#ff9466", grey: "#e8734a", low: "#d7263d", warm: "#e6b84d", blue: "#ff4a12", coral: "#ff6b35", yellow: "#ffb400", green: "#6b8f71", amber: "#c08552", date: "#ffe8c0", pct: "#ffb400", head: "#e8a060", name: "#ffe8c0" },
     numetal:    { white: "#e6e6e6", grey: "#9a9a9a", low: "#b00020", warm: "#8a8f98", blue: "#c81e3a", coral: "#ff4500", yellow: "#ffcc00", green: "#5a5f52", amber: "#a64b2a" }
 }
 // Hex (#rrggbb, or longer: only the last 6 digits count, so a Qt colour's toString() works too)

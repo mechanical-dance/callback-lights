@@ -747,7 +747,7 @@ public class Main extends Activity {
         case "icecream": return 0xff52b8ff;
         case "strawberry": return 0xffff5c9d;
         case "aquamarine": return 0xff00e6c8;
-        case "bubblegum": return 0xffb04dff;
+        case "bubblegum": return 0xffff5cc8;
         case "tangerine": return 0xffff7410;
         case "skater": return 0xffff4a12;
         case "numetal": return 0xffc81e3a;
