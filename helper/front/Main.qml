@@ -113,7 +113,6 @@ Rectangle {
     onAmbienceColorChanged: if (themeChoice.value === "ambience") applyTheme()
     property int themeGen: 0   // bumped whenever the palette changes, so that every page's Canvas repaints
     function applyTheme() { D.setTheme(themeChoice.value, themeChoice.value === "ambience" ? ambienceColor.toString() : undefined); themeGen++ }
-    Component.onCompleted: applyTheme()
     ConfigurationValue { id: quiet; key: "/apps/lights-cover/quiet"; defaultValue: "" }                                          // the app's quiet hours: 23-7, or none
     // And in the phone's settings: do not disturb, 24 or 12 hours
     ConfigurationValue { id: disturb; key: "/lipstick/do_not_disturb"; defaultValue: false }
@@ -497,7 +496,7 @@ Rectangle {
         onObjectRemoved: refresh.restart()
     }
     Timer { id: refresh; interval: 50; onTriggered: root.collect() }
-    Component.onCompleted: { D.setTwelve(clock.value === "12"); shownFor = show.value; started = true; here(); refresh.restart() }
+    Component.onCompleted: { applyTheme(); D.setTwelve(clock.value === "12"); shownFor = show.value; started = true; here(); refresh.restart() }
 
     // An app that calls, by the form of its notice: 1 = it rings, 2 = being talked, 3 = missed (the phone's own too)
     function calling(o) {

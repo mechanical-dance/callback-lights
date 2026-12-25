@@ -634,8 +634,15 @@ public class Main extends Activity {
 
     void text(Canvas c, String s, float x, float y, float size, int color, Paint.Align a, float max) {
       p.setTextSize(size); p.setColor(color); p.setTextAlign(a);
-      if (p.measureText(s) > max) { int n = p.breakText(s, true, max - p.measureText("…"), null); s = s.substring(0, n).trim() + "…"; }
-      c.drawText(s, x, y, p);
+      float over = p.measureText(s) - max;
+      if (over <= 0) { c.drawText(s, x, y, p); return; }
+      // Too long: it runs past like a marquee, resting at each end
+      float left = a == Paint.Align.LEFT ? x : a == Paint.Align.CENTER ? x - max / 2 : x - max;
+      long cycle = 2400 + (long) (over * 1000 / 30), at = android.os.SystemClock.uptimeMillis() % cycle;
+      float off = Math.min(over, Math.max(0, at - 1200) * 30 / 1000f);
+      c.save(); c.clipRect(left, y - size, left + max, y + size * .4f);
+      p.setTextAlign(Paint.Align.LEFT); c.drawText(s, left - off, y, p); c.restore();
+      postInvalidateDelayed(40);
     }
 
     void tap(float l, float t, float r, float b, Runnable f) { taps.add(new Object[]{new RectF(l, t, r, b), f}); }
